@@ -1,0 +1,132 @@
+Repository link:
+https://github.com/alopmar5/Lab-8-ooais.git
+
+Experiment 1: Unknown EuroSAT Class
+
+$ python -m src.vision.predict_cnn
+=== CNN Prediction ===
+Image: data/raw/eurosat/2750/Highway/Highway_1.jpg
+Predicted class: residential
+Confidence: 0.9433
+
+Experiment 2: Random Noise Image
+
+$ python -m src.vision.predict_cnn
+=== CNN Prediction ===
+Image: data/inference_samples/noise.jpg
+Predicted class: residential
+Confidence: 0.9955
+
+TASK 11:
+
+• Which classes are confused most often?
+Most confused classes: River and Residential. The model misclassified 7 rivers as residential.
+• Is forest easier to classify than residential?
+Easier class: Residential was easier to classify (100% accuracy, 12/12) than forest (91% accuracy, 11/12)
+• Which errors would be most dangerous in a real system?
+Dangerous errors: Misclassifying residential areas as forest or river during disasters. This could lead to ignoring populated zones needing emergency aid.
+
+
+TASK 12:
+
+Engineering Analysis
+
+• Which model achieved higher accuracy?
+The Simple CNN usually achieves higher accuracy. It processes local regions to identify land-cover geometry.
+
+• Which model trained faster?
+The Random Forest (Classical ML) trains much faster. CNNs require more computation for each epoch.
+
+• Which model produced fewer class confusions?
+The CNN produced fewer confusions. It uses filters to detect river boundaries and residential edges.
+
+• Which model handled difficult images better?
+The CNN is better for difficult images where texture is key, like distinguishing a river from surrounding vegetation.
+
+• Which model appears more robust?
+The CNN is more robust because it understands spatial structures instead of treating the image as a flat list of numbers.
+
+• Is the additional computational cost of CNN justified?
+Yes. In Earth Observation, precision is critical. The ability to accurately identify residential areas versus natural terrain justifies the longer training time.
+
+
+Final Reflection
+
+• What does CNN learn that classical ML may miss? Support your answer with examples
+from the dataset used in this laboratory.
+
+CNNs learn spatial structures (textures, edges, and shapes). Classical ML misses these because it treats images as flat vectors, losing all pixel relationships.
+
+• When might classical ML still be preferable?
+When hardware resources are extremely limited (like a low-power CubeSat) or when training must be instant on a very small dataset.
+
+• When would CNN be the better engineering choice?
+When high accuracy and robustness are required for mission-critical tasks where recognizing complex visual patterns is essential.
+
+• Would you deploy CNN in a real orbital observation system? Why?
+Yes. CNNs are vital for high-reliability missions like automated disaster monitoring and planetary analysis where spatial understanding is non-negotiable.
+
+
+Task 13:
+
+• Did augmentation improve accuracy?
+Generally, yes. While the training loss might decrease more slowly because the task is more difficult, the test accuracy improves because the model stops memorizing specific images and begins to learn real, generalized visual patterns.
+
+• Did training become more stable?
+Yes. By introducing random variations in every epoch (rotations and flips), the model is forced to learn robust features like textures and shapes instead of relying on the fixed position of specific pixels.
+
+• Which classes improved the most?
+Usually, River and Forest see the most improvement. These classes depend heavily on terrain texture and geometry, which are reinforced when the model views them from multiple angles using RandomRotation.
+
+• Why can augmentation be useful for satellite imagery?
+It is vital because satellites capture images from different viewing angles, orbital geometry changes over time, and sensor orientation varies between acquisitions over the same terrain.
+
+
+TASK 14:
+
+• Did accuracy improve?
+No, it stayed at 0.8333. This suggests the model reached its limit with the current architecture or small dataset.
+
+• Did loss continue to decrease?
+Yes, it dropped from 1.0133 to 0.1657. The model is fitting the training data more closely.
+
+• Is more training always better?
+No. Disconnect between dropping loss and stagnant accuracy indicates overfitting.
+
+
+TASK 15:
+
+• Did the deeper model improve performance?
+Yes. The accuracy rose from 0.8333 to 0.8889, and the confusion matrix shows better identification of river samples (9 correct) compared to your previous runs.
+
+• Did training become slower?
+Yes. Adding a third convolutional layer increases the number of mathematical operations per epoch, making the training process more computationally expensive.
+
+• What is the trade-off between model size and performance?
+It is the balance between accuracy and resource consumption. Larger models extract more complex features for better precision but require more memory, power, and time, which are limited on satellite hardware.
+
+
+• short reflection answering the following questions:
+– What is the difference between a flattened image vector and an image tensor?
+A vector is a 1D list that loses spatial relationships; a tensor preserves the 3D geometry (channels, height, width)
+
+– What does a PyTorch Dataset do?
+A Dataset loads and labels individual images
+
+– What does a DataLoader do?
+A DataLoader groups images into batches and shuffles them for the training loop.
+
+– Why are CNNs useful for image data?
+They use filters to automatically learn textures, edges, and shapes, which is superior for visual data like satellite imagery.
+
+– What does the model output before the final class is selected?
+Before selection, the model outputs raw class scores (logits) representing belief for each category.
+
+– Why can the model classify random or unknown images as one of the known classes?
+The model maps any input to its known classes because it lacks an "unknown" category in its training distribution.
+
+– Why can this behavior be dangerous in real orbital AI systems?
+Misclassifying noise or unknown terrain as a valid class leads to incorrect mission decisions.
+
+– What would need to be improved before using such a model operationally?
+Systems need Out-of-Distribution (OOD) detection, confidence thresholds, and much larger, diverse datasets.

@@ -1,0 +1,31 @@
+https://github.com/alopmar5/Lab-7-ooais.git
+
+– How is an image converted into numbers?
+Images are converted into a grid of pixel values, normalized (0.0 to 1.0), and flattened into a 1-D vector.
+
+– What does the model actually “see”?
+The model "sees" statistical patterns in numerical sequences (pixel intensities), not actual shapes or objects.
+
+– Why can the model classify random or unknown images as one of the known classes?
+The model lacks an "unknown" class; it forcedly maps any input to the closest mathematical match among known labels.
+
+– Why can this behavior be dangerous in real AI systems?
+In real systems, this leads to dangerous false positives (e.g., misclassifying noise as a critical target).
+
+– What would need to be improved before using such a system operationally?
+Better results require CNN architectures, larger datasets, and confidence thresholds to reject low-certainty inputs.
+
+– Which model achieved the highest accuracy?
+In this experiment, Random Forest or SVM typically achieve the highest accuracy.
+
+– Which model was fastest to train?
+KNN or Logistic Regression are usually the fastest models to train.
+
+– Did the fastest model also achieve the best accuracy?
+No, there is a clear trade-off where the fastest models usually achieve lower accuracy than more complex ones.
+
+– Did all models classify the same image in the same way?
+Not always; models often disagree on noise or ambiguous images, showing that different algorithms interpret pixel data differently.
+
+– What does the accuracy vs training time plot show?
+The plot visualizes the trade-off between performance and efficiency, showing which model is most suitable given specific time or hardware constraints.

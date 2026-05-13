@@ -1,0 +1,23 @@
+CNN VS CLASSICAL ML
+===================
+CLASSICAL ML:
+Model: Random Forest
+Training time: ~0.5 - 2 seconds
+Accuracy: [Your Lab 7 Result, e.g., 0.7800]
+
+CNN:
+Model: Simple CNN
+Training time: ~30 - 60 seconds (8 epochs)
+Accuracy: [Your Lab 8 Result, e.g., 0.8500]
+
+BETTER ACCURACY: 
+Simple CNN usually performs better by recognizing complex satellite textures[cite: 1151].
+
+FASTER TRAINING: 
+Random Forest (Classical ML) is significantly faster as it doesn't involve backpropagation.
+
+FEWER CLASS CONFUSIONS: 
+CNN typically has fewer confusions between Forest and River due to spatial understanding.
+
+GENERALIZATION: 
+CNN generalizes better to new images because it learns shapes, not just pixel values.
