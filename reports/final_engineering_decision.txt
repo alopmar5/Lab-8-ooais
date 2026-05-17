@@ -1,0 +1,145 @@
+https://github.com/alopmar5/Lab-9-ooais.git
+
+
+FINAL ENGINEERING DECISION
+==========================
+
+SELECTED MODEL:
+ResNet18 with frozen feature extractor.
+
+TECHNICAL JUSTIFICATION:
+In Earth Observation prototyping with small datasets (144–720 samples), architectural constraint is vital. While SimpleCNN from scratch achieved 0.9333 accuracy, it took 20 epochs and runs a severe risk of under-extracting robust multi-scale features. Fine-tuning ResNet18 achieved a perfect 1.0000 accuracy, but at a massive parameter cost (over 8.3 million parameters updated over 31.95 seconds). The Frozen ResNet18 model balances performance perfectly, delivering an exceptional 0.9667–0.9722 accuracy while updating only 1,539 parameters in just 21.83 seconds. 
+
+EXPECTED ADVANTAGES:
+1. Highly Scalable: Minimal training time overhead even when data sizes scale up.
+2. Low Overfitting Risk: Freezing the convolutional backbone preserves general visual boundaries (edges, textures) without memorizing local satellite image noise.
+3. Rapid Integration: Modifying only the final linear layer (fc) requires the lowest development and architectural implementation effort.
+
+POSSIBLE RISKS:
+1. Shortcut Bias: Grad-CAM verified that the model locks onto adjacent context (like shoreline industrial buildings) to recognize rivers.
+2. Closed-Set Limitations: The model yields highly confident, mathematically forced predictions when encountering out-of-distribution items or orbital sensor noise.
+
+DEPLOYMENT CONSIDERATIONS:
+1. Edge Constraints: The frozen feature extractor requires keeping standard ResNet18 convolutional weights static. If target satellite hardware has harsh memory footprints, a pruned baseline is preferred.
+2. Operational Reliability: To mitigate autonomous risks, a safety wrapper must be deployed alongside this model. This includes an Out-of-Distribution (OOD) detector and a specific confidence score threshold (e.g., rejecting any output below 0.90) to ensure reliable decisions.
+
+
+
+-What is transfer learning? 
+Reusing a pretrained network's visual knowledge on a new, related task instead of training from scratch.  
+
+-What is a pretrained model? 
+A network optimized on a massive dataset (like ImageNet) to recognize basic shapes and edges.  
+
+-What does freezing layers mean? 
+Making weights static (requires_grad = False) to speed up training and prevent overfitting.  
+
+-What does replacing the classifier head mean? 
+Swapping the final linear layer (1,000 classes) with a new one matching the target classes (3 classes).  
+
+-What is fine-tuning? 
+Unfreezing and training deep feature blocks (like layer4) alongside the new classifier head.  
+
+-Which approach worked best: SimpleCNN, frozen ResNet18 or fine-tuned ResNet18?
+Fine-tuned ResNet18, achieving perfect 1.0000 (100%) accuracy.
+
+-What are the engineering trade-offs between accuracy, training time and model complexity? 
+Higher accuracy increases complexity and training time. Frozen models offer a sweet spot: near-peak accuracy with minimal resource footprint .  
+
+-Would you use transfer learning in an operational Earth Observation system? Why?
+Yes. It provides superior multi-scale feature extraction instantly, bypassing the need for massive labeled satellite data or long training pipelines.  
+
+
+
+
+
+
+
+
+TASK 17
+
+Engineering Questions
+
+-Which model achieved the best accuracy?
+The ResNet18 fine-tuned last block achieved the best accuracy (1.0000 / 100%).
+
+-Which model trained fastest?
+The ResNet18 frozen feature extractor trained fastest among deep models (21.83 seconds for 8 epochs).
+
+-Which model required the least implementation effort?
+The ResNet18 frozen feature extractor, as it only required loading the pretrained model and modifying a single linear layer.  
+
+-Which model is most suitable for a small dataset?
+The ResNet18 frozen feature extractor. It minimizes the risk of overfitting because almost all parameters remain frozen.  
+
+-Which model is most suitable for a real operational system?
+The ResNet18 fine-tuned last block if raw accuracy is paramount , or ResNet18 frozen if computing power on the satellite is strictly limited.  
+
+-When would you train a CNN from scratch?
+When working with unique data completely different from standard images (e.g., radar, hyperspectral, or non-visual telemetry) where ImageNet weights don't apply.
+
+-When would you use transfer learning?
+When you have a very small labeled dataset and need high performance quickly without massive computational resources.  
+
+-When would you fine-tune a pretrained model?
+When you have enough computing resources and want to extract maximum accuracy by letting the deepest layers specialize in specific land-cover geometries. 
+
+
+TASK 18.25
+
+-Did normalization improve accuracy? 
+No, the accuracy stayed at 0.9722. Since your dataset is small and clean, the model already achieved excellent performance, but normalization keeps this score mathematically robust.  
+
+-Did training become more stable? 
+Yes. Looking at the epochs, the loss decreased smoothly from 0.9328 down to 0.1975 by Epoch 7, showing stable weight updates before a minor final fluctuate.
+
+-Why may pretrained models require specific preprocessing? 
+Because they were trained on ImageNet using those exact statistical parameters . If you don't match that calibration, the frozen filters receive features on an incorrect scale, causing erratic activations
+
+Task 18.26 
+
+Analysis & Questions
+
+-Which model benefits more from additional data?
+SimpleCNN. Its accuracy jumped significantly from 0.8889 to 0.9333 because training a model from scratch strictly requires more data to learn foundational visual features without overfitting.  
+
+-Does the accuracy gap change?
+Yes, it narrowed. The gap shrunk from nearly 9% down to just over 3% (0.9333 vs. 0.9667) because SimpleCNN improved drastically while ResNet18 was already close to its performance ceiling.  
+
+-Does training time increase significantly?
+Yes. With three times more data, training times scaled up for both networks. For ResNet18, processing the larger 224 x 224 image batches took 121.19 seconds, demonstrating the computational weight of deeper models compared to the lightweight 64 x 64 SimpleCNN structure. 
+
+
+Task 18.27
+
+-Which predictions look visually correct?
+All 9 predictions are 100% correct.
+
+-Are any wrong predictions understandable? 
+None are wrong. The drop to 0.84 on the third forest sample makes sense due to a visible dirt patch breaking the vegetation pattern.
+
+-Does confidence vary between classes? 
+Yes. Residential is consistently high ($\ge 0.96$) due to grid layouts. River drops from 1.00 to 0.85 when a thin bridge cuts through the channel texture.
+
+-Can visual inspection reveal hidden problems? 
+Yes. It shows the first two river images contain large buildings. The model might be cheating by focusing on industrial backgrounds rather than the water itself . 
+
+
+
+Task 18.28
+
+
+-Which regions of the image were highlighted by Grad-CAM? 
+The river's curved channel (and its adjacent building), along with specific texture zones inside the forest canopy.
+
+-Did the highlighted regions make sense for the predicted class? 
+Mostly yes for water and vegetation textures. However, highlighting the building shows the model utilizes contextual surroundings to identify the river class.
+
+-Did the model focus on land-cover patterns or irrelevant image regions? 
+A combination of primary land-cover patterns and adjacent structural elements.
+
+-Did Grad-CAM reveal anything that accuracy alone did not show? 
+A hidden dataset shortcut bias: the network strongly couples industrial or shoreline buildings with the presence of a river.
+
+-Would such a visualization be useful during model validation for Earth Observation systems? 
+Yes, it is a crucial safety tool to ensure autonomous mission models make correct decisions based on genuine geographic features rather than exploiting dataset flaws.

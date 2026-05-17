@@ -1,0 +1,21 @@
+MODEL COMPARISON
+================
+
+1. SimpleCNN from scratch
+Accuracy: 0.8889
+Training time: ~15 seconds (20 epochs)
+Comments: Trained from scratch. Good performance but limited by structural capacity and small dataset size.
+
+2. ResNet18 frozen feature extractor
+Accuracy: 0.9722
+Training time: 21.83 seconds
+Comments: Highly efficient. Reuses general features from ImageNet and only trains 1,539 parameters. 
+
+3. ResNet18 fine-tuned last block
+Accuracy: 1.0000
+Training time: 31.95 seconds
+Comments: Perfect performance. Unfreezing layer4 allowed the deepest features to adapt fully to satellite textures.
+
+BEST ACCURACY: ResNet18 fine-tuned last block (1.0000)
+FASTEST TRAINING: SimpleCNN from scratch (per epoch) / ResNet18 frozen feature extractor (for deep architectures)
+BEST ENGINEERING TRADE-OFF: ResNet18 frozen feature extractor (97.22% accuracy with minimal computational overhead and zero risk of deeper overfitting)
